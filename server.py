@@ -4,12 +4,25 @@ app = Flask(__name__)
 
 connected_devices = []
 
-@app.route('/register_device', methods=['POST'])
+from datetime import datetime
+
+@app.route("/register_device", methods=["POST"])
 def register_device():
     data = request.json
-    connected_devices.append(data)
-    print("✅ New device registered:", data)
-    return jsonify({'status': 'ok', 'message': 'Device registered successfully'})
+    data["last_seen"] = datetime.utcnow().isoformat()
+
+    # נבדוק אם המכשיר כבר קיים לפי שם המכשיר
+    existing_device = next((d for d in devices if d["Device Name"] == data["Device Name"]), None)
+
+    if existing_device:
+        existing_device.update(data)
+        print("🔄 Device updated:", data["Device Name"])
+    else:
+        devices.append(data)
+        print("✅ New device registered:", data["Device Name"])
+
+    return jsonify({"status": "registered"}), 200
+
 
 @app.route('/devices', methods=['GET'])
 def get_devices():
