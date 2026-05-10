@@ -11,14 +11,13 @@ def register_device():
     data = request.json
     data["last_seen"] = datetime.utcnow().isoformat()
 
-    # נבדוק אם המכשיר כבר קיים לפי שם המכשיר
-    existing_device = next((d for d in devices if d["Device Name"] == data["Device Name"]), None)
+    existing_device = next((d for d in connected_devices if d["Device Name"] == data["Device Name"]), None)
 
     if existing_device:
         existing_device.update(data)
         print("🔄 Device updated:", data["Device Name"])
     else:
-        devices.append(data)
+        connected_devices.append(data)
         print("✅ New device registered:", data["Device Name"])
 
     return jsonify({"status": "registered"}), 200
